@@ -25,7 +25,7 @@ def test_check_twitter_cli_found_and_auth_ok():
         status, message = channel.check()
     assert status == "ok"
     assert "twitter-cli" in message
-    assert "完整可用" in message
+    assert "fully available" in message
     assert channel.active_backend == "twitter-cli"
 
 
@@ -41,7 +41,7 @@ def test_check_twitter_cli_found_auth_missing():
     ):
         status, message = channel.check()
     assert status == "warn"
-    assert "未认证" in message
+    assert "not authenticated" in message
     # 未认证是业务态：工具进程活着，后端仍可用
     assert channel.active_backend == "twitter-cli"
 
@@ -78,7 +78,7 @@ def test_check_bird_fallback_auth_missing():
     ):
         status, message = channel.check()
     assert status == "warn"
-    assert "未配置认证" in message
+    assert "authentication not configured" in message
 
 
 # --- neither installed ---
@@ -125,7 +125,7 @@ def test_check_twitter_cli_broken_reports_error_with_reinstall_hint():
     ), patch("subprocess.run", side_effect=FileNotFoundError("/usr/local/bin/twitter")):
         status, message = channel.check()
     assert status == "error"
-    assert "无法执行" in message
+    assert "cannot run" in message
     assert "uv tool install --force twitter-cli" in message
     assert "pipx reinstall twitter-cli" in message
     assert channel.active_backend is None
