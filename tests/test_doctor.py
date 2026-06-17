@@ -33,10 +33,10 @@ class TestDoctor:
             doctor,
             "get_all_channels",
             lambda: [
-                _StubChannel("web", "网页", 0, "ok", "可抓取网页", ["requests"],
+                _StubChannel("web", "Web", 0, "ok", "can fetch web pages", ["requests"],
                              active_backend="requests"),
-                _StubChannel("github", "GitHub", 0, "warn", "gh 未安装", ["gh"]),
-                _StubChannel("exa_search", "全网语义搜索", 1, "off", "mcporter 未配置", ["Exa"]),
+                _StubChannel("github", "GitHub", 0, "warn", "gh not installed", ["gh"]),
+                _StubChannel("exa_search", "Web-wide search", 1, "off", "mcporter not configured", ["Exa"]),
             ],
         )
 
@@ -45,8 +45,8 @@ class TestDoctor:
         assert results == {
             "web": {
                 "status": "ok",
-                "name": "网页",
-                "message": "可抓取网页",
+                "name": "Web",
+                "message": "can fetch web pages",
                 "tier": 0,
                 "backends": ["requests"],
                 "active_backend": "requests",
@@ -54,15 +54,15 @@ class TestDoctor:
             "github": {
                 "status": "warn",
                 "name": "GitHub",
-                "message": "gh 未安装",
+                "message": "gh not installed",
                 "tier": 0,
                 "backends": ["gh"],
                 "active_backend": None,
             },
             "exa_search": {
                 "status": "off",
-                "name": "全网语义搜索",
-                "message": "mcporter 未配置",
+                "name": "Web-wide search",
+                "message": "mcporter not configured",
                 "tier": 1,
                 "backends": ["Exa"],
                 "active_backend": None,
@@ -74,22 +74,22 @@ class TestDoctor:
             {
                 "web": {
                     "status": "ok",
-                    "name": "网页",
-                    "message": "可抓取网页",
+                    "name": "Web",
+                    "message": "can fetch web pages",
                     "tier": 0,
                     "backends": ["requests"],
                 },
                 "exa_search": {
                     "status": "off",
-                    "name": "全网语义搜索",
-                    "message": "mcporter 未配置",
+                    "name": "Web-wide search",
+                    "message": "mcporter not configured",
                     "tier": 1,
                     "backends": ["Exa"],
                 },
                 "xiaohongshu": {
                     "status": "warn",
-                    "name": "小红书",
-                    "message": "MCP 已配置，但健康检查超时",
+                    "name": "XiaoHongShu",
+                    "message": "MCP configured, but health check timed out",
                     "tier": 2,
                     "backends": ["mcporter"],
                 },
@@ -100,22 +100,23 @@ class TestDoctor:
         import re
         plain = re.sub(r"\[[^\]]*\]", "", report)
         assert "Agent Reach" in plain
-        assert "装好即用：" in plain
-        assert "1/3 个渠道可用" in plain
+        assert "Ready out of the box:" in plain
+        assert "1/3 channels available" in plain
         # Inactive optional channels should be summarized in one line
-        assert "可选渠道可以解锁" in plain
+        assert "can be unlocked" in plain
 
 
 def test_stale_active_backend_does_not_leak_into_errored_result(monkeypatch):
-    """渠道单例上一轮的 active_backend 不得泄漏进本轮异常结果(Codex review 发现)。"""
+    """A channel singleton's active_backend from a prior run must not leak into
+    this run's errored result (found in Codex review)."""
     from agent_reach import doctor
 
     class _ExplodingChannel:
         name = "boom"
-        description = "爆炸渠道"
+        description = "exploding channel"
         tier = 0
         backends = ["a", "b"]
-        active_backend = "a"  # 上一轮成功的残留
+        active_backend = "a"  # leftover from a previous successful run
 
         def check(self, config=None):
             raise RuntimeError("boom")

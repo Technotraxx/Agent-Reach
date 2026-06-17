@@ -60,7 +60,7 @@ class TestV2EXChannel:
         )
         status, msg = V2EXChannel().check()
         assert status == "ok"
-        assert "公开 API 可用" in msg
+        assert "Public API available" in msg
 
     def test_check_warn_when_api_unreachable(self, monkeypatch):
         import urllib.request
@@ -71,7 +71,7 @@ class TestV2EXChannel:
         monkeypatch.setattr(urllib.request, "urlopen", raise_error)
         status, msg = V2EXChannel().check()
         assert status == "warn"
-        assert "失败" in msg
+        assert "failed" in msg
 
     # ------------------------------------------------------------------ #
     # get_hot_topics
@@ -361,7 +361,7 @@ class TestXueqiuChannel:
         monkeypatch.setattr(xueqiu_mod._opener, "open", lambda req, timeout=None: FakeResponse())
         status, msg = XueqiuChannel().check()
         assert status == "ok"
-        assert "公开 API 可用" in msg
+        assert "Public API available" in msg
 
     def test_check_warn_when_api_unreachable(self, monkeypatch):
         import agent_reach.channels.xueqiu as xueqiu_mod
@@ -374,7 +374,7 @@ class TestXueqiuChannel:
         monkeypatch.setattr(xueqiu_mod._opener, "open", raise_error)
         status, msg = XueqiuChannel().check()
         assert status == "warn"
-        assert "失败" in msg
+        assert "failed" in msg
 
     # ------------------------------------------------------------------ #
     # get_stock_quote
@@ -662,7 +662,7 @@ class TestRedditChannel:
         status, msg = RedditChannel().check()
         assert status == "off"
         # 诚实口径：明说没有零配置路径，推荐 OpenCLI + rdt git 源
-        assert "零配置" in msg
+        assert "zero-config" in msg
         assert "opencli" in msg
         assert "git+https://github.com/public-clis/rdt-cli.git" in msg
 
@@ -732,7 +732,7 @@ class TestRedditChannel:
         ch = RedditChannel()
         status, msg = ch.check()
         assert status == "error"
-        assert "rdt 异常退出" in msg
+        assert "rdt exited abnormally" in msg
         assert ch.active_backend is None
 
     def test_reports_error_with_reinstall_hint_when_broken(self, monkeypatch):
@@ -748,7 +748,7 @@ class TestRedditChannel:
         ch = RedditChannel()
         status, msg = ch.check()
         assert status == "error"
-        assert "无法执行" in msg
+        assert "cannot run" in msg
         assert "pipx install --force" in msg  # rdt 专用 git 源重装处方
         assert "git+https://github.com/public-clis/rdt-cli.git" in msg
         assert ch.active_backend is None
@@ -808,7 +808,7 @@ class TestXiaoHongShuChannel:
         ch = XiaoHongShuChannel()
         status, msg = ch.check()
         assert status == "ok"
-        assert "xhs-cli 可用" in msg
+        assert "xhs-cli available" in msg
         assert ch.active_backend == "xhs-cli (xiaohongshu-cli)"
 
     def test_reports_warn_when_not_authenticated(self, monkeypatch):
@@ -851,7 +851,7 @@ class TestXiaoHongShuChannel:
         ch = XiaoHongShuChannel()
         status, msg = ch.check()
         assert status == "error"
-        assert "无法执行" in msg
+        assert "cannot run" in msg
         assert "uv tool install --force xiaohongshu-cli" in msg
         assert "pipx reinstall xiaohongshu-cli" in msg
         assert ch.active_backend is None
@@ -971,7 +971,7 @@ class TestBilibiliChannel:
         ch = BilibiliChannel()
         status, msg = ch.check()
         assert status == "ok"
-        assert "bili-cli 可用" in msg
+        assert "bili-cli available" in msg
         assert ch.active_backend == "bili-cli"
 
     def test_bili_broken_falls_back_to_api_with_hint_kept(self, monkeypatch):
@@ -991,7 +991,7 @@ class TestBilibiliChannel:
         status, msg = ch.check()
         assert status == "ok"  # 搜索 API 兜底
         assert ch.active_backend == "B站搜索 API"
-        assert "备选后端异常" in msg
+        assert "fallback backend error" in msg
         assert "pipx reinstall bilibili-cli" in msg
 
     def test_bili_broken_and_no_fallback_reports_error(self, monkeypatch):
@@ -1054,7 +1054,7 @@ class TestYouTubeChannel:
         ch = YouTubeChannel()
         status, msg = ch.check()
         assert status == "error"
-        assert "无法执行" in msg
+        assert "cannot run" in msg
         assert "uv tool install --force yt-dlp" in msg
         assert ch.active_backend is None
 
@@ -1072,7 +1072,7 @@ class TestGitHubChannel:
         ch = GitHubChannel()
         status, msg = ch.check()
         assert status == "error"
-        assert "无法执行" in msg
+        assert "cannot run" in msg
         assert "brew reinstall gh" in msg
         assert ch.active_backend is None
 
@@ -1191,7 +1191,7 @@ class TestXiaoyuzhouChannel:
         ch = XiaoyuzhouChannel()
         status, msg = ch.check()
         assert status == "error"
-        assert "无法执行" in msg
+        assert "cannot run" in msg
         assert "brew install ffmpeg" in msg
         assert ch.active_backend is None
 
